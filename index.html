@@ -9,6 +9,9 @@
 
   :root{
     --bg-deep:#14171a;
+    --bg-deep-2:#1b1f24;
+    --steel:#2b3138;
+    --steel-line:#333a41;
     --paper:#eee9df;
     --paper-dim:#c9c3b6;
     --ink:#15130f;
@@ -19,19 +22,138 @@
   }
 
   *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
   html,body{margin:0;padding:0;}
   body{
     background:var(--bg-deep);
     color:var(--paper);
     font-family:'IBM Plex Sans',sans-serif;
     min-height:100vh;
-    padding:28px 16px 90px;
+    padding:0 0 90px;
   }
   @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
     *{animation:none !important; transition:none !important;}
   }
 
-  .wrap{max-width:1000px;margin:0 auto;}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 16px;}
+
+  /* ---------- Nav ---------- */
+  .site-nav{
+    position:sticky;top:0;z-index:60;
+    background:rgba(20,23,26,.92);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--steel-line);
+  }
+  .site-nav .inner{
+    max-width:1000px;margin:0 auto;padding:14px 16px;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+  }
+  .brand{display:flex;align-items:baseline;gap:9px;}
+  .brand .mark{
+    font-family:'Oswald',sans-serif;font-weight:700;font-size:17px;
+    letter-spacing:.04em;color:var(--paper);text-transform:uppercase;
+  }
+  .brand .mark span{color:var(--amber);}
+  .brand .sub{
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.1em;
+    text-transform:uppercase;color:#7d8891;
+  }
+  .site-nav nav{display:flex;gap:22px;}
+  .site-nav nav a{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.05em;
+    text-transform:uppercase;color:#a7aeb5;text-decoration:none;
+  }
+  .site-nav nav a:hover{color:var(--amber);}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    background:
+      radial-gradient(circle at 82% -10%, rgba(227,160,60,.14), transparent 55%),
+      linear-gradient(180deg,var(--bg-deep-2),var(--bg-deep));
+    border-bottom:1px solid var(--steel-line);
+    padding:56px 16px 44px;
+  }
+  .hero .inner{max-width:1000px;margin:0 auto;}
+  .hero .eyebrow-lg{
+    font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--amber);font-weight:600;margin-bottom:10px;
+  }
+  .hero h1{
+    font-family:'Oswald',sans-serif;font-weight:700;text-transform:none;
+    font-size:clamp(30px,5vw,46px);line-height:1.08;letter-spacing:.005em;
+    color:#f5f2ea;margin:0 0 14px;max-width:640px;
+  }
+  .hero p.lede{
+    font-size:15px;line-height:1.6;color:#b7bcc1;max-width:520px;margin:0 0 26px;
+  }
+  .hero .cta-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:38px;}
+  .btn-primary{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--amber);color:#211703;
+    font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:13px;
+    letter-spacing:.03em;text-transform:uppercase;
+    padding:13px 20px;border-radius:3px;text-decoration:none;
+    border:1px solid var(--amber);
+  }
+  .btn-primary:hover{background:#f0ae52;}
+  .btn-ghost{
+    display:inline-flex;align-items:center;gap:8px;
+    background:transparent;color:#d8dbde;
+    font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.03em;
+    text-transform:uppercase;padding:12px 18px;border-radius:3px;text-decoration:none;
+    border:1px solid var(--steel-line);
+  }
+  .btn-ghost:hover{border-color:#5a626a;color:#fff;}
+
+  .stat-row{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:1px;background:var(--steel-line);
+    border:1px solid var(--steel-line);border-radius:4px;overflow:hidden;
+  }
+  .stat{background:var(--bg-deep-2);padding:16px 18px;}
+  .stat .n{font-family:'Oswald',sans-serif;font-weight:700;font-size:26px;color:#f5f2ea;}
+  .stat .l{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#848b92;margin-top:2px;}
+
+  /* ---------- How it works ---------- */
+  .how{padding:40px 16px 8px;}
+  .how .inner{max-width:1000px;margin:0 auto;}
+  .how h2{
+    font-family:'Oswald',sans-serif;font-weight:600;font-size:13px;letter-spacing:.14em;
+    text-transform:uppercase;color:#7d8891;margin:0 0 18px;
+    display:flex;align-items:center;gap:12px;
+  }
+  .how h2::after{content:"";flex:1;height:1px;background:var(--steel-line);}
+  .how-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:8px;}
+  .how-card{
+    border:1px solid var(--steel-line);border-radius:4px;padding:16px 16px 18px;
+    background:var(--bg-deep-2);
+  }
+  .how-card .num{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--amber);
+    letter-spacing:.08em;margin-bottom:8px;
+  }
+  .how-card h3{
+    font-family:'Oswald',sans-serif;font-size:15px;font-weight:600;color:#f0eee7;
+    margin:0 0 6px;text-transform:uppercase;letter-spacing:.02em;
+  }
+  .how-card p{font-size:12.5px;line-height:1.55;color:#a2a8ad;margin:0;}
+
+  main{padding-top:44px;}
+  #catalog{scroll-margin-top:76px;}
+
+  /* ---------- Footer ---------- */
+  .site-footer{
+    margin-top:56px;border-top:1px solid var(--steel-line);
+    padding:28px 16px 32px;
+  }
+  .site-footer .inner{
+    max-width:1000px;margin:0 auto;
+    display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  }
+  .site-footer .fbrand{font-family:'Oswald',sans-serif;font-weight:700;font-size:14px;color:#e7e4da;text-transform:uppercase;letter-spacing:.03em;}
+  .site-footer .fmeta{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#7d8891;line-height:1.8;margin-top:6px;}
+  .site-footer .fnote{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#5c6169;max-width:360px;line-height:1.7;}
 
   .ticket{
     background:var(--paper);
@@ -382,16 +504,27 @@
   .quote-items{max-height:220px;overflow-y:auto;border:1px solid var(--paper-dim);border-radius:3px;background:#fff;}
   .quote-item{
     display:flex;
-    align-items:center;
-    gap:10px;
+    flex-direction:column;
+    gap:6px;
     padding:9px 12px;
     border-bottom:1px solid #ece8dd;
     font-size:13px;
   }
   .quote-item:last-child{border-bottom:none;}
+  .qi-row{display:flex;align-items:center;gap:10px;width:100%;}
   .qi-name{flex:1;min-width:0;}
   .qi-name .pn{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:12px;}
   .qi-name .nm{color:#5a5648;font-size:12px;}
+  .qi-note{
+    width:100%;
+    padding:6px 9px;
+    border:1px solid var(--paper-dim);
+    border-radius:3px;
+    font-family:'IBM Plex Sans',sans-serif;
+    font-size:12px;
+    color:var(--ink);
+  }
+  .qi-note::placeholder{color:#b5afa1;}
   .qi-qty{
     width:52px;
     padding:5px;
@@ -443,7 +576,62 @@
 </style>
 </head>
 <body>
-<div class="wrap">
+
+<nav class="site-nav">
+  <div class="inner">
+    <div class="brand">
+      <span class="mark">WHEELS<span>·</span>INC</span>
+      <span class="sub">Suzuki Parts Desk</span>
+    </div>
+    <nav>
+      <a href="#catalog">Catalog</a>
+      <a href="#how">How It Works</a>
+    </nav>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="inner">
+    <div class="eyebrow-lg">Genuine Suzuki Parts · Price Reference</div>
+    <h1>Look up any part number, build a quote, send it in seconds.</h1>
+    <p class="lede">Live price list para sa mga Suzuki genuine parts — hanapin, i-quote, i-print. Walang copy-paste sa Excel.</p>
+    <div class="cta-row">
+      <a href="#catalog" class="btn-primary">Search the Catalog ↓</a>
+      <a href="#how" class="btn-ghost">How it works</a>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><div class="n" id="heroTotalParts">—</div><div class="l">Parts on file</div></div>
+      <div class="stat"><div class="n" id="heroPriceDate">—</div><div class="l">Price list date</div></div>
+      <div class="stat"><div class="n" id="heroModelCount">—</div><div class="l">Models covered</div></div>
+    </div>
+  </div>
+</header>
+
+<section class="how" id="how">
+  <div class="inner">
+    <h2>How it works</h2>
+    <div class="how-grid">
+      <div class="how-card">
+        <div class="num">01</div>
+        <h3>Search or scan</h3>
+        <p>Type ang part number, pangalan, o piliin ang model. Pwede rin mag-paste ng maraming part numbers gamit ang Bulk Search.</p>
+      </div>
+      <div class="how-card">
+        <div class="num">02</div>
+        <h3>Build the quote</h3>
+        <p>I-click ang "+" sa bawat part para idagdag sa Quote drawer. I-adjust ang qty, maglagay ng notes kung kailangan.</p>
+      </div>
+      <div class="how-card">
+        <div class="num">03</div>
+        <h3>Send or print</h3>
+        <p>"Copy as Text" para sa Viber/Messenger, o "Print / PDF" para sa klaseng dokumentong quotation.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main>
+  <div class="wrap" id="catalog">
 
   <div class="ticket">
     <div class="ticket-top">
@@ -515,7 +703,18 @@
   </div>
 
   <div class="foot-note">Type kahit part number, name, o model sa search para mag-filter mula sa buong listahan.</div>
-</div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="inner">
+    <div>
+      <div class="fbrand">Wheels Inc.</div>
+      <div class="fmeta">Suzuki Authorized Dealer<br>Parts &amp; Accessories Counter</div>
+    </div>
+    <div class="fnote">Presyo ay reference lang mula sa pinakabagong price list. Maaaring magbago nang walang paunang abiso. I-confirm sa parts counter bago mag-order.</div>
+  </div>
+</footer>
 
 <!-- Quote drawer -->
 <div id="quoteDrawer">
@@ -547,7 +746,7 @@
   <h2 style="font-family:sans-serif;">Wheels Inc. — Parts Quotation</h2>
   <div id="printMeta" style="font-family:sans-serif;font-size:13px;margin-bottom:12px;"></div>
   <table>
-    <thead><tr><th>Part Number</th><th>Part Name</th><th>Qty</th><th>Unit Price</th><th>Line Total</th></tr></thead>
+    <thead><tr><th>Part Number</th><th>Part Name</th><th>Note</th><th>Qty</th><th>Unit Price</th><th>Line Total</th></tr></thead>
     <tbody id="printBody"></tbody>
   </table>
   <div id="printTotal" style="font-family:sans-serif;font-weight:bold;margin-top:12px;font-size:14px;"></div>
@@ -762,7 +961,7 @@ function addToQuote(part){
   if(!part) return;
   const existing = quote.find(q => q.partNumber === part.partNumber);
   if(existing){ existing.qty += 1; }
-  else { quote.push({partNumber: part.partNumber, partName: part.partName, newSrp: part.newSrp || 0, qty: 1}); }
+  else { quote.push({partNumber: part.partNumber, partName: part.partName, newSrp: part.newSrp || 0, qty: 1, note: ''}); }
   saveJSON('suzuki-quote', quote);
   renderQuote();
 }
@@ -775,6 +974,10 @@ function removeFromQuote(pn){
 function updateQty(pn, qty){
   const item = quote.find(q => q.partNumber === pn);
   if(item){ item.qty = Math.max(1, parseInt(qty)||1); saveJSON('suzuki-quote', quote); renderQuote(); }
+}
+function updateNote(pn, note){
+  const item = quote.find(q => q.partNumber === pn);
+  if(item){ item.note = note; saveJSON('suzuki-quote', quote); }
 }
 function quoteTotal(){
   return quote.reduce((sum,q) => sum + (parseFloat(q.newSrp)||0) * q.qty, 0);
@@ -790,10 +993,13 @@ function renderQuote(){
   }
   quoteItemsEl.innerHTML = quote.map(q => `
     <div class="quote-item">
-      <div class="qi-name"><span class="pn">${q.partNumber}</span><br><span class="nm">${q.partName||''}</span></div>
-      <input type="number" min="1" class="qi-qty" value="${q.qty}" data-pn="${q.partNumber}" />
-      <div class="qi-line">₱ ${((parseFloat(q.newSrp)||0)*q.qty).toFixed(2)}</div>
-      <button class="qi-remove" data-pn="${q.partNumber}" title="Remove">×</button>
+      <div class="qi-row">
+        <div class="qi-name"><span class="pn">${q.partNumber}</span><br><span class="nm">${q.partName||''}</span></div>
+        <input type="number" min="1" class="qi-qty" value="${q.qty}" data-pn="${q.partNumber}" />
+        <div class="qi-line">₱ ${((parseFloat(q.newSrp)||0)*q.qty).toFixed(2)}</div>
+        <button class="qi-remove" data-pn="${q.partNumber}" title="Remove">×</button>
+      </div>
+      <input type="text" class="qi-note" placeholder="Note (color, warranty, atbp.)" value="${q.note||''}" data-pn="${q.partNumber}" />
     </div>
   `).join('');
   quoteItemsEl.querySelectorAll('.qi-qty').forEach(inp => {
@@ -801,6 +1007,9 @@ function renderQuote(){
   });
   quoteItemsEl.querySelectorAll('.qi-remove').forEach(btn => {
     btn.addEventListener('click', () => removeFromQuote(btn.dataset.pn));
+  });
+  quoteItemsEl.querySelectorAll('.qi-note').forEach(inp => {
+    inp.addEventListener('change', () => updateNote(inp.dataset.pn, inp.value));
   });
 }
 
@@ -816,6 +1025,7 @@ document.getElementById('copyQuoteBtn').addEventListener('click', () => {
     const priceEach = Math.round(parseFloat(q.newSrp) || 0);
     lines.push(`${(q.partName || '').toUpperCase()}—${priceEach.toLocaleString('en-US')}`);
     lines.push(q.partNumber);
+    if(q.note && q.note.trim()) lines.push(`Note: ${q.note.trim()}`);
   });
   const text = lines.join('\n');
   navigator.clipboard?.writeText(text).then(() => {
@@ -834,7 +1044,7 @@ document.getElementById('printQuoteBtn').addEventListener('click', () => {
   printMeta.innerHTML = (custName.value.trim() ? `Customer: ${custName.value.trim()}<br>` : '') + `Date: ${new Date().toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'})}`;
   printBody.innerHTML = quote.map(q => {
     const lt = (parseFloat(q.newSrp)||0) * q.qty;
-    return `<tr><td>${q.partNumber}</td><td>${q.partName||''}</td><td>${q.qty}</td><td>₱${(parseFloat(q.newSrp)||0).toFixed(2)}</td><td>₱${lt.toFixed(2)}</td></tr>`;
+    return `<tr><td>${q.partNumber}</td><td>${q.partName||''}</td><td>${q.note||''}</td><td>${q.qty}</td><td>₱${(parseFloat(q.newSrp)||0).toFixed(2)}</td><td>₱${lt.toFixed(2)}</td></tr>`;
   }).join('');
   printTotal.textContent = 'TOTAL: ₱' + quoteTotal().toFixed(2);
   window.print();
@@ -874,6 +1084,9 @@ async function init(){
     refNo.textContent = data.updated || '—';
     totalCount.textContent = allParts.length.toLocaleString();
     setStatus(`Na-load: ${allParts.length.toLocaleString()} parts.`, 'ok');
+    document.getElementById('heroTotalParts').textContent = allParts.length.toLocaleString();
+    document.getElementById('heroPriceDate').textContent = data.updated || '—';
+    document.getElementById('heroModelCount').textContent = new Set(allParts.map(p=>p.model).filter(Boolean)).size.toLocaleString();
     renderRecentChips();
     renderQuote();
     render();
