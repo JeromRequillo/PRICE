@@ -812,16 +812,11 @@ document.getElementById('clearQuoteBtn').addEventListener('click', () => {
 document.getElementById('copyQuoteBtn').addEventListener('click', () => {
   if(quote.length === 0) return;
   const lines = [];
-  lines.push('PARTS QUOTATION — Wheels Inc.');
-  if(custName.value.trim()) lines.push('Customer: ' + custName.value.trim());
-  lines.push('Date: ' + new Date().toLocaleDateString('en-PH', {year:'numeric',month:'long',day:'numeric'}));
-  lines.push('');
   quote.forEach(q => {
-    const lineTotal = (parseFloat(q.newSrp)||0) * q.qty;
-    lines.push(`${q.partNumber} — ${q.partName || ''} x${q.qty} = ₱${lineTotal.toFixed(2)}`);
+    const priceEach = Math.round(parseFloat(q.newSrp) || 0);
+    lines.push(`${(q.partName || '').toUpperCase()}—${priceEach.toLocaleString('en-US')}`);
+    lines.push(q.partNumber);
   });
-  lines.push('');
-  lines.push(`TOTAL: ₱${quoteTotal().toFixed(2)}`);
   const text = lines.join('\n');
   navigator.clipboard?.writeText(text).then(() => {
     const btn = document.getElementById('copyQuoteBtn');
