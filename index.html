@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Parts Ticket — Suzuki Price List</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap');
+
+  :root{
+    --bg-deep:#14171a;
+    --paper:#eee9df;
+    --paper-dim:#c9c3b6;
+    --ink:#15130f;
+    --amber:#e3a03c;
+    --amber-dim:#b9822f;
+    --rust:#b7503f;
+    --ok:#6f8f74;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg-deep);
+    color:var(--paper);
+    font-family:'IBM Plex Sans',sans-serif;
+    min-height:100vh;
+    padding:28px 16px 90px;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+
+  .wrap{max-width:1000px;margin:0 auto;}
+
+  .ticket{
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:4px;
+    position:relative;
+    box-shadow:0 18px 40px -18px rgba(0,0,0,.7);
+  }
+  .ticket-top{
+    padding:22px 26px 18px;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--amber-dim);
+    font-weight:600;
+  }
+  h1{
+    font-family:'Oswald',sans-serif;
+    font-weight:700;
+    font-size:clamp(26px,4vw,36px);
+    letter-spacing:.01em;
+    margin:4px 0 0;
+    text-transform:uppercase;
+  }
+  .ticket-meta{
+    text-align:right;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:#4a463c;
+    line-height:1.6;
+  }
+  .ticket-meta b{color:var(--ink);}
+
+  .tear{
+    position:relative;
+    height:0;
+    border-top:2px dashed var(--paper-dim);
+  }
+  .tear::before,.tear::after{
+    content:"";
+    position:absolute;
+    top:-11px;
+    width:22px;height:22px;
+    border-radius:50%;
+    background:var(--bg-deep);
+  }
+  .tear::before{left:-27px;}
+  .tear::after{right:-27px;}
+
+  .ticket-body{padding:20px 26px 26px;}
+
+  .controls{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    align-items:center;
+    margin-bottom:14px;
+  }
+  .search-box{flex:1 1 260px;position:relative;}
+  .search-box input{
+    width:100%;
+    padding:12px 14px 12px 38px;
+    border:1.5px solid var(--paper-dim);
+    border-radius:3px;
+    background:#fff;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:14px;
+    color:var(--ink);
+  }
+  .search-box input:focus{outline:2px solid var(--amber);outline-offset:1px;}
+  .search-box svg{
+    position:absolute;left:12px;top:50%;transform:translateY(-50%);
+    width:16px;height:16px;stroke:#7a7568;
+  }
+  select#modelFilter{
+    padding:12px 12px;
+    border:1.5px solid var(--paper-dim);
+    border-radius:3px;
+    background:#fff;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    color:var(--ink);
+    max-width:220px;
+  }
+
+  .status{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:#6b6656;
+    margin-bottom:12px;
+  }
+  .status.ok{color:var(--ok);}
+  .status.err{color:var(--rust);}
+
+  .count-row{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:#807a69;
+    margin:14px 0 8px;
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:6px;
+  }
+
+  .tbl-wrap{
+    border:1px solid var(--paper-dim);
+    border-radius:3px;
+    overflow-x:auto;
+  }
+  table{width:100%;border-collapse:collapse;background:#fff;min-width:640px;}
+  thead th{
+    text-align:left;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    letter-spacing:.09em;
+    text-transform:uppercase;
+    color:#7a7568;
+    background:#f4f1e9;
+    padding:10px 12px;
+    border-bottom:1.5px solid var(--paper-dim);
+    cursor:pointer;
+    user-select:none;
+    white-space:nowrap;
+  }
+  thead th:hover{color:var(--ink);}
+  thead th .arrow{font-size:9px;margin-left:3px;opacity:.6;}
+  tbody td{
+    padding:10px 12px;
+    font-size:13.5px;
+    border-bottom:1px solid #ece8dd;
+    color:var(--ink);
+    vertical-align:top;
+  }
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:#faf8f2;}
+  .part-no{
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:600;
+    font-size:12.5px;
+    letter-spacing:.03em;
+    display:inline-block;
+    padding:3px 7px;
+    background:#f4f1e9;
+    border:1px solid var(--paper-dim);
+    border-radius:2px;
+    color:#2c2a22;
+  }
+  .price{
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:600;
+    color:var(--ink);
+    white-space:nowrap;
+  }
+  .price::before{content:"₱ ";color:#a09a89;font-weight:500;}
+  .old-price{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:#a8a293;
+    text-decoration:line-through;
+    display:block;
+  }
+  .price-up{color:var(--rust);}
+  .model-tag{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:#5a5648;
+  }
+  .discount{
+    font-size:11px;
+    font-family:'IBM Plex Mono',monospace;
+    letter-spacing:.03em;
+    color:var(--rust);
+    text-transform:uppercase;
+  }
+
+  .empty-state{
+    text-align:center;
+    padding:60px 20px;
+    color:#8a8574;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+  }
+  .empty-state b{display:block;color:var(--ink);font-family:'Oswald',sans-serif;font-size:18px;text-transform:uppercase;margin-bottom:8px;}
+
+  .foot-note{
+    text-align:center;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:#5c6169;
+    margin-top:18px;
+    letter-spacing:.04em;
+  }
+
+  /* ---------- Extra controls ---------- */
+  .toggle-btn{
+    padding:11px 14px;
+    border:1.5px solid var(--paper-dim);
+    border-radius:3px;
+    background:#fff;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px;
+    color:#5a5648;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .toggle-btn:hover{border-color:var(--amber-dim);color:var(--ink);}
+  .toggle-btn.active{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+
+  .recent-chips{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+    margin:-4px 0 12px;
+  }
+  .chip{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    padding:4px 9px;
+    background:#f4f1e9;
+    border:1px solid var(--paper-dim);
+    border-radius:12px;
+    color:#5a5648;
+    cursor:pointer;
+  }
+  .chip:hover{border-color:var(--amber-dim);color:var(--ink);}
+
+  .bulk-panel{
+    display:none;
+    background:#f4f1e9;
+    border:1.5px dashed var(--paper-dim);
+    border-radius:3px;
+    padding:14px;
+    margin-bottom:14px;
+  }
+  .bulk-panel.open{display:block;}
+  .bulk-panel textarea{
+    width:100%;
+    min-height:90px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px;
+    padding:10px;
+    border:1.5px solid var(--paper-dim);
+    border-radius:3px;
+    resize:vertical;
+    color:var(--ink);
+  }
+  .bulk-panel .bulk-actions{
+    display:flex;
+    gap:8px;
+    margin-top:8px;
+    flex-wrap:wrap;
+  }
+  .bulk-panel .bulk-actions button{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    padding:9px 14px;
+    border-radius:3px;
+    border:1.5px solid var(--ink);
+    background:var(--ink);
+    color:var(--paper);
+    cursor:pointer;
+  }
+  .bulk-panel .bulk-actions button.secondary{
+    background:#fff;
+    color:var(--ink);
+  }
+  .bulk-hint{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#8a8574;margin-top:6px;}
+
+  .row-actions{white-space:nowrap;}
+  .icon-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:28px;height:28px;
+    border:1px solid var(--paper-dim);
+    border-radius:3px;
+    background:#fff;
+    cursor:pointer;
+    margin-right:4px;
+    font-size:14px;
+    color:#5a5648;
+    vertical-align:middle;
+  }
+  .icon-btn:hover{border-color:var(--amber-dim);}
+  .icon-btn.star.active{color:var(--amber-dim);border-color:var(--amber-dim);background:#fdf5e6;}
+  .icon-btn.add.active{background:var(--ok);border-color:var(--ok);color:#fff;}
+  .copy-flash{color:var(--ok) !important;}
+
+  /* ---------- Quote drawer ---------- */
+  #quoteDrawer{
+    position:fixed;
+    bottom:0;left:0;right:0;
+    z-index:50;
+    display:flex;
+    justify-content:center;
+    pointer-events:none;
+  }
+  #quoteDrawer .inner{
+    pointer-events:auto;
+    width:100%;
+    max-width:1000px;
+    background:var(--paper);
+    border-top:1.5px solid var(--paper-dim);
+    border-radius:8px 8px 0 0;
+    box-shadow:0 -14px 30px -14px rgba(0,0,0,.6);
+    color:var(--ink);
+  }
+  #quoteBar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:12px 20px;
+    cursor:pointer;
+    font-family:'IBM Plex Mono',monospace;
+  }
+  #quoteBar .qb-left{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;}
+  #quoteBar .qb-count{
+    background:var(--amber);
+    color:#2c2107;
+    font-size:11px;
+    font-weight:700;
+    padding:2px 8px;
+    border-radius:10px;
+  }
+  #quoteBar .qb-total{font-size:14px;font-weight:700;}
+  #quotePanel{display:none;padding:0 20px 20px;border-top:1px solid var(--paper-dim);}
+  #quotePanel.open{display:block;}
+  #quotePanel .cust-row{display:flex;gap:8px;margin:14px 0 10px;flex-wrap:wrap;}
+  #quotePanel .cust-row input{
+    flex:1 1 220px;
+    padding:9px 11px;
+    border:1.5px solid var(--paper-dim);
+    border-radius:3px;
+    font-family:'IBM Plex Sans',sans-serif;
+    font-size:13px;
+  }
+  .quote-items{max-height:220px;overflow-y:auto;border:1px solid var(--paper-dim);border-radius:3px;background:#fff;}
+  .quote-item{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:9px 12px;
+    border-bottom:1px solid #ece8dd;
+    font-size:13px;
+  }
+  .quote-item:last-child{border-bottom:none;}
+  .qi-name{flex:1;min-width:0;}
+  .qi-name .pn{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:12px;}
+  .qi-name .nm{color:#5a5648;font-size:12px;}
+  .qi-qty{
+    width:52px;
+    padding:5px;
+    border:1px solid var(--paper-dim);
+    border-radius:3px;
+    font-family:'IBM Plex Mono',monospace;
+    text-align:center;
+  }
+  .qi-line{font-family:'IBM Plex Mono',monospace;font-weight:600;width:80px;text-align:right;}
+  .qi-remove{
+    width:24px;height:24px;
+    border:none;background:none;
+    color:var(--rust);
+    cursor:pointer;
+    font-size:16px;
+  }
+  .quote-empty{padding:24px;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:12px;color:#8a8574;}
+  .quote-footer{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:12px;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .quote-total{font-family:'IBM Plex Mono',monospace;font-size:16px;font-weight:700;}
+  .quote-buttons{display:flex;gap:8px;flex-wrap:wrap;}
+  .quote-buttons button{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    padding:9px 14px;
+    border-radius:3px;
+    border:1.5px solid var(--ink);
+    background:var(--ink);
+    color:var(--paper);
+    cursor:pointer;
+  }
+  .quote-buttons button.secondary{background:#fff;color:var(--ink);}
+  .quote-buttons button.danger{background:#fff;color:var(--rust);border-color:var(--rust);}
+
+  #printArea{display:none;}
+  @media print{
+    body *{visibility:hidden;}
+    #printArea, #printArea *{visibility:visible;}
+    #printArea{display:block;position:absolute;top:0;left:0;width:100%;padding:20px;}
+    #printArea table{width:100%;border-collapse:collapse;}
+    #printArea th, #printArea td{border:1px solid #999;padding:6px 8px;font-size:12px;text-align:left;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="ticket">
+    <div class="ticket-top">
+      <div>
+        <div class="eyebrow">Wheels Inc. · Parts Counter</div>
+        <h1>Parts Price List</h1>
+      </div>
+      <div class="ticket-meta">
+        <div>PRICE DATE <b id="refNo">—</b></div>
+        <div>TOTAL PARTS <b id="totalCount">—</b></div>
+      </div>
+    </div>
+    <div class="tear"></div>
+    <div class="ticket-body">
+
+      <div class="status" id="statusMsg">Naglo-load ng parts data…</div>
+
+      <div class="controls">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="searchInput" placeholder="Search part number, part name, o model…" disabled />
+        </div>
+        <select id="modelFilter" disabled>
+          <option value="">All Models</option>
+        </select>
+        <button class="toggle-btn" id="favToggle">☆ Favorites</button>
+        <button class="toggle-btn" id="bulkToggle">📋 Bulk Search</button>
+      </div>
+
+      <div class="recent-chips" id="recentChips"></div>
+
+      <div class="bulk-panel" id="bulkPanel">
+        <textarea id="bulkInput" placeholder="I-paste ang mga part number, isa per line:&#10;01411-0612A-000&#10;01411-06163-000&#10;01411-06203-000"></textarea>
+        <div class="bulk-actions">
+          <button id="bulkSearchBtn">Search All</button>
+          <button class="secondary" id="bulkAddAllBtn">+ Add All Matches to Quote</button>
+          <button class="secondary" id="bulkClearBtn">Clear</button>
+        </div>
+        <div class="bulk-hint" id="bulkHint"></div>
+      </div>
+
+      <div class="count-row">
+        <span id="resultCount">0 parts</span>
+        <span id="sortHint">Click column para i-sort</span>
+      </div>
+
+      <div class="tbl-wrap">
+        <table id="dataTable" style="display:none;">
+          <thead>
+            <tr>
+              <th></th>
+              <th data-key="partNumber">Part Number<span class="arrow"></span></th>
+              <th data-key="partName">Part Name<span class="arrow"></span></th>
+              <th data-key="model">Model<span class="arrow"></span></th>
+              <th data-key="newSrp">New SRP<span class="arrow"></span></th>
+              <th data-key="discount">Discount Rate<span class="arrow"></span></th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+        <div class="empty-state" id="emptyState">
+          <b>Naglo-load…</b>
+          Sandali lang, binabasa yung parts-data.json.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="foot-note">Type kahit part number, name, o model sa search para mag-filter mula sa buong listahan.</div>
+</div>
+
+<!-- Quote drawer -->
+<div id="quoteDrawer">
+  <div class="inner">
+    <div id="quoteBar">
+      <div class="qb-left">🧾 Quote <span class="qb-count" id="qbCount">0</span></div>
+      <div class="qb-total" id="qbTotal">₱ 0.00</div>
+    </div>
+    <div id="quotePanel">
+      <div class="cust-row">
+        <input type="text" id="custName" placeholder="Customer name / reference (optional)" />
+      </div>
+      <div class="quote-items" id="quoteItems">
+        <div class="quote-empty">Wala pang idinagdag. I-click yung "+" sa listahan ng parts.</div>
+      </div>
+      <div class="quote-footer">
+        <div class="quote-total" id="quoteTotalFooter">Total: ₱ 0.00</div>
+        <div class="quote-buttons">
+          <button class="secondary" id="copyQuoteBtn">📋 Copy as Text</button>
+          <button id="printQuoteBtn">🖨️ Print / PDF</button>
+          <button class="danger" id="clearQuoteBtn">Clear</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="printArea">
+  <h2 style="font-family:sans-serif;">Wheels Inc. — Parts Quotation</h2>
+  <div id="printMeta" style="font-family:sans-serif;font-size:13px;margin-bottom:12px;"></div>
+  <table>
+    <thead><tr><th>Part Number</th><th>Part Name</th><th>Qty</th><th>Unit Price</th><th>Line Total</th></tr></thead>
+    <tbody id="printBody"></tbody>
+  </table>
+  <div id="printTotal" style="font-family:sans-serif;font-weight:bold;margin-top:12px;font-size:14px;"></div>
+</div>
+
+<script>
+let allParts = [];
+let partsByNumber = new Map();
+let sortKey = null;
+let sortDir = 1;
+let bulkMode = false;
+let bulkMatches = null; // array of parts when bulk search active
+let favOnly = false;
+const RESULT_LIMIT = 300;
+
+const searchInput = document.getElementById('searchInput');
+const modelFilter = document.getElementById('modelFilter');
+const tableBody = document.getElementById('tableBody');
+const dataTable = document.getElementById('dataTable');
+const emptyState = document.getElementById('emptyState');
+const resultCount = document.getElementById('resultCount');
+const refNo = document.getElementById('refNo');
+const totalCount = document.getElementById('totalCount');
+const statusMsg = document.getElementById('statusMsg');
+const favToggle = document.getElementById('favToggle');
+const bulkToggle = document.getElementById('bulkToggle');
+const bulkPanel = document.getElementById('bulkPanel');
+const bulkInput = document.getElementById('bulkInput');
+const bulkHint = document.getElementById('bulkHint');
+const recentChips = document.getElementById('recentChips');
+
+// ---------- localStorage-backed state ----------
+function loadJSON(key, fallback){
+  try{ const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }catch(e){ return fallback; }
+}
+function saveJSON(key, val){
+  try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){ /* ignore */ }
+}
+let favorites = new Set(loadJSON('suzuki-favs', []));
+let recentParts = loadJSON('suzuki-recent', []);
+let quote = loadJSON('suzuki-quote', []); // [{partNumber, partName, newSrp, qty}]
+
+function touchRecent(pn){
+  recentParts = [pn, ...recentParts.filter(x => x !== pn)].slice(0, 8);
+  saveJSON('suzuki-recent', recentParts);
+  renderRecentChips();
+}
+function renderRecentChips(){
+  if(recentParts.length === 0){ recentChips.innerHTML = ''; return; }
+  recentChips.innerHTML = recentParts.map(pn => `<span class="chip" data-pn="${pn}">${pn}</span>`).join('');
+  recentChips.querySelectorAll('.chip').forEach(c => {
+    c.addEventListener('click', () => {
+      searchInput.value = c.dataset.pn;
+      bulkMode = false; bulkMatches = null; bulkPanel.classList.remove('open'); bulkToggle.classList.remove('active');
+      render();
+    });
+  });
+}
+
+function setStatus(msg, cls){
+  statusMsg.textContent = msg;
+  statusMsg.className = 'status' + (cls ? ' ' + cls : '');
+}
+
+function populateModelFilter(parts){
+  const models = [...new Set(parts.map(p => p.model).filter(Boolean))].sort();
+  modelFilter.innerHTML = '<option value="">All Models</option>' + models.map(m => `<option value="${m}">${m}</option>`).join('');
+}
+
+function priceCellHTML(p){
+  const priceChanged = p.currentSrp !== '' && p.newSrp !== '' && p.currentSrp !== p.newSrp;
+  return priceChanged
+    ? `<span class="old-price">${p.currentSrp.toFixed(2)}</span><span class="price price-up">${p.newSrp.toFixed(2)}</span>`
+    : `<span class="price">${p.newSrp !== '' ? p.newSrp.toFixed(2) : '—'}</span>`;
+}
+
+function rowHTML(p){
+  const isFav = favorites.has(p.partNumber);
+  const inQuote = quote.some(q => q.partNumber === p.partNumber);
+  return `
+    <tr>
+      <td><button class="icon-btn star ${isFav?'active':''}" data-act="fav" data-pn="${p.partNumber}" title="Favorite">${isFav?'★':'☆'}</button></td>
+      <td><span class="part-no" data-act="copy" data-pn="${p.partNumber}" title="Click to copy" style="cursor:pointer;">${p.partNumber}</span></td>
+      <td>${p.partName || '—'}</td>
+      <td><span class="model-tag">${p.model || '—'}</span></td>
+      <td>${priceCellHTML(p)}</td>
+      <td><span class="discount">${p.discount || '—'}</span></td>
+      <td><button class="icon-btn add ${inQuote?'active':''}" data-act="addq" data-pn="${p.partNumber}" title="Add to quote">${inQuote?'✓':'+'}</button></td>
+    </tr>`;
+}
+
+function render(){
+  const q = searchInput.value.trim().toLowerCase();
+  const modelSel = modelFilter.value;
+
+  let filtered;
+  if(bulkMode && bulkMatches){
+    filtered = bulkMatches;
+  } else if(!q && !modelSel && !favOnly){
+    resultCount.textContent = `${allParts.length} parts total — mag-type para mag-search`;
+    dataTable.style.display = 'none';
+    emptyState.style.display = 'block';
+    emptyState.innerHTML = '<b>Handa na</b>Mag-type ng part number, part name, o piliin ang model para makita ang mga parts.';
+    return;
+  } else {
+    filtered = allParts.filter(p => {
+      const matchesQ = !q || p.partNumber.toLowerCase().includes(q) || p.partName.toLowerCase().includes(q) || p.model.toLowerCase().includes(q);
+      const matchesModel = !modelSel || p.model === modelSel;
+      const matchesFav = !favOnly || favorites.has(p.partNumber);
+      return matchesQ && matchesModel && matchesFav;
+    });
+  }
+
+  if(sortKey){
+    filtered = [...filtered].sort((a,b) => {
+      let av = a[sortKey], bv = b[sortKey];
+      if(sortKey === 'newSrp'){
+        av = parseFloat(av) || 0; bv = parseFloat(bv) || 0;
+        return (av - bv) * sortDir;
+      }
+      return av.toString().localeCompare(bv.toString()) * sortDir;
+    });
+  }
+
+  const shown = filtered.slice(0, RESULT_LIMIT);
+  resultCount.textContent = filtered.length > RESULT_LIMIT
+    ? `${filtered.length} matches — showing first ${RESULT_LIMIT}`
+    : `${filtered.length} match${filtered.length===1?'':'es'}`;
+
+  if(filtered.length === 0){
+    dataTable.style.display = 'none';
+    emptyState.style.display = 'block';
+    emptyState.innerHTML = '<b>Walang nahanap</b>Subukan ibang keyword o part number.';
+    return;
+  }
+
+  dataTable.style.display = 'table';
+  emptyState.style.display = 'none';
+  tableBody.innerHTML = shown.map(rowHTML).join('');
+}
+
+// ---------- Row action delegation ----------
+tableBody.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]');
+  if(!el) return;
+  const pn = el.dataset.pn;
+  const part = partsByNumber.get(pn);
+  if(el.dataset.act === 'fav'){
+    if(favorites.has(pn)) favorites.delete(pn); else favorites.add(pn);
+    saveJSON('suzuki-favs', [...favorites]);
+    render();
+  } else if(el.dataset.act === 'copy'){
+    navigator.clipboard?.writeText(pn).catch(()=>{});
+    touchRecent(pn);
+    const orig = el.textContent;
+    el.textContent = 'Copied!';
+    el.classList.add('copy-flash');
+    setTimeout(()=>{ el.textContent = orig; el.classList.remove('copy-flash'); }, 900);
+  } else if(el.dataset.act === 'addq'){
+    addToQuote(part);
+    touchRecent(pn);
+    render();
+  }
+});
+
+favToggle.addEventListener('click', () => {
+  favOnly = !favOnly;
+  favToggle.classList.toggle('active', favOnly);
+  render();
+});
+
+// ---------- Bulk search ----------
+bulkToggle.addEventListener('click', () => {
+  bulkPanel.classList.toggle('open');
+  bulkToggle.classList.toggle('active', bulkPanel.classList.contains('open'));
+});
+document.getElementById('bulkSearchBtn').addEventListener('click', () => {
+  const lines = bulkInput.value.split('\n').map(l => l.trim()).filter(Boolean);
+  if(lines.length === 0){ bulkHint.textContent = 'Mag-paste muna ng part numbers.'; return; }
+  const lowerLines = lines.map(l => l.toLowerCase());
+  const matched = allParts.filter(p => lowerLines.some(l => p.partNumber.toLowerCase().includes(l)));
+  bulkMode = true;
+  bulkMatches = matched;
+  const foundNumbers = new Set(matched.map(p=>p.partNumber.toLowerCase()));
+  const notFound = lines.filter(l => !matched.some(p => p.partNumber.toLowerCase().includes(l.toLowerCase())));
+  bulkHint.textContent = `${matched.length} nahanap sa ${lines.length} na hinanap.` + (notFound.length ? ` Walang match: ${notFound.slice(0,5).join(', ')}${notFound.length>5?'…':''}` : '');
+  searchInput.value = ''; modelFilter.value = '';
+  render();
+});
+document.getElementById('bulkAddAllBtn').addEventListener('click', () => {
+  if(!bulkMatches || bulkMatches.length === 0) return;
+  bulkMatches.forEach(p => addToQuote(p));
+  render();
+});
+document.getElementById('bulkClearBtn').addEventListener('click', () => {
+  bulkInput.value = ''; bulkHint.textContent = ''; bulkMode = false; bulkMatches = null;
+  render();
+});
+
+// ---------- Quote drawer ----------
+const quoteBar = document.getElementById('quoteBar');
+const quotePanel = document.getElementById('quotePanel');
+const qbCount = document.getElementById('qbCount');
+const qbTotal = document.getElementById('qbTotal');
+const quoteItemsEl = document.getElementById('quoteItems');
+const quoteTotalFooter = document.getElementById('quoteTotalFooter');
+const custName = document.getElementById('custName');
+
+quoteBar.addEventListener('click', () => quotePanel.classList.toggle('open'));
+
+function addToQuote(part){
+  if(!part) return;
+  const existing = quote.find(q => q.partNumber === part.partNumber);
+  if(existing){ existing.qty += 1; }
+  else { quote.push({partNumber: part.partNumber, partName: part.partName, newSrp: part.newSrp || 0, qty: 1}); }
+  saveJSON('suzuki-quote', quote);
+  renderQuote();
+}
+function removeFromQuote(pn){
+  quote = quote.filter(q => q.partNumber !== pn);
+  saveJSON('suzuki-quote', quote);
+  renderQuote();
+  render();
+}
+function updateQty(pn, qty){
+  const item = quote.find(q => q.partNumber === pn);
+  if(item){ item.qty = Math.max(1, parseInt(qty)||1); saveJSON('suzuki-quote', quote); renderQuote(); }
+}
+function quoteTotal(){
+  return quote.reduce((sum,q) => sum + (parseFloat(q.newSrp)||0) * q.qty, 0);
+}
+function renderQuote(){
+  qbCount.textContent = quote.length;
+  const total = quoteTotal();
+  qbTotal.textContent = '₱ ' + total.toFixed(2);
+  quoteTotalFooter.textContent = 'Total: ₱ ' + total.toFixed(2);
+  if(quote.length === 0){
+    quoteItemsEl.innerHTML = '<div class="quote-empty">Wala pang idinagdag. I-click yung "+" sa listahan ng parts.</div>';
+    return;
+  }
+  quoteItemsEl.innerHTML = quote.map(q => `
+    <div class="quote-item">
+      <div class="qi-name"><span class="pn">${q.partNumber}</span><br><span class="nm">${q.partName||''}</span></div>
+      <input type="number" min="1" class="qi-qty" value="${q.qty}" data-pn="${q.partNumber}" />
+      <div class="qi-line">₱ ${((parseFloat(q.newSrp)||0)*q.qty).toFixed(2)}</div>
+      <button class="qi-remove" data-pn="${q.partNumber}" title="Remove">×</button>
+    </div>
+  `).join('');
+  quoteItemsEl.querySelectorAll('.qi-qty').forEach(inp => {
+    inp.addEventListener('change', () => updateQty(inp.dataset.pn, inp.value));
+  });
+  quoteItemsEl.querySelectorAll('.qi-remove').forEach(btn => {
+    btn.addEventListener('click', () => removeFromQuote(btn.dataset.pn));
+  });
+}
+
+document.getElementById('clearQuoteBtn').addEventListener('click', () => {
+  if(quote.length && !confirm('Alisin lahat ng items sa quote?')) return;
+  quote = []; saveJSON('suzuki-quote', quote); renderQuote(); render();
+});
+
+document.getElementById('copyQuoteBtn').addEventListener('click', () => {
+  if(quote.length === 0) return;
+  const lines = [];
+  lines.push('PARTS QUOTATION — Wheels Inc.');
+  if(custName.value.trim()) lines.push('Customer: ' + custName.value.trim());
+  lines.push('Date: ' + new Date().toLocaleDateString('en-PH', {year:'numeric',month:'long',day:'numeric'}));
+  lines.push('');
+  quote.forEach(q => {
+    const lineTotal = (parseFloat(q.newSrp)||0) * q.qty;
+    lines.push(`${q.partNumber} — ${q.partName || ''} x${q.qty} = ₱${lineTotal.toFixed(2)}`);
+  });
+  lines.push('');
+  lines.push(`TOTAL: ₱${quoteTotal().toFixed(2)}`);
+  const text = lines.join('\n');
+  navigator.clipboard?.writeText(text).then(() => {
+    const btn = document.getElementById('copyQuoteBtn');
+    const orig = btn.textContent;
+    btn.textContent = '✓ Copied!';
+    setTimeout(()=>{ btn.textContent = orig; }, 1200);
+  }).catch(()=>{ alert(text); });
+});
+
+document.getElementById('printQuoteBtn').addEventListener('click', () => {
+  if(quote.length === 0) return;
+  const printMeta = document.getElementById('printMeta');
+  const printBody = document.getElementById('printBody');
+  const printTotal = document.getElementById('printTotal');
+  printMeta.innerHTML = (custName.value.trim() ? `Customer: ${custName.value.trim()}<br>` : '') + `Date: ${new Date().toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'})}`;
+  printBody.innerHTML = quote.map(q => {
+    const lt = (parseFloat(q.newSrp)||0) * q.qty;
+    return `<tr><td>${q.partNumber}</td><td>${q.partName||''}</td><td>${q.qty}</td><td>₱${(parseFloat(q.newSrp)||0).toFixed(2)}</td><td>₱${lt.toFixed(2)}</td></tr>`;
+  }).join('');
+  printTotal.textContent = 'TOTAL: ₱' + quoteTotal().toFixed(2);
+  window.print();
+});
+
+// ---------- Sorting ----------
+document.querySelectorAll('thead th[data-key]').forEach(th => {
+  th.addEventListener('click', () => {
+    const key = th.dataset.key;
+    if(sortKey === key){ sortDir *= -1; } else { sortKey = key; sortDir = 1; }
+    document.querySelectorAll('thead th .arrow').forEach(a => a.textContent = '');
+    th.querySelector('.arrow').textContent = sortDir === 1 ? '▲' : '▼';
+    render();
+  });
+});
+
+searchInput.addEventListener('input', () => { bulkMode = false; bulkMatches = null; render(); });
+modelFilter.addEventListener('change', () => { bulkMode = false; bulkMatches = null; render(); });
+
+async function init(){
+  try{
+    const res = await fetch('parts-data.json');
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    allParts = data.parts.map(row => ({
+      partNumber: row[0],
+      partName: row[1],
+      model: row[2],
+      currentSrp: row[3],
+      newSrp: row[4],
+      discount: row[5]
+    }));
+    allParts.forEach(p => partsByNumber.set(p.partNumber, p));
+    populateModelFilter(allParts);
+    searchInput.disabled = false;
+    modelFilter.disabled = false;
+    refNo.textContent = data.updated || '—';
+    totalCount.textContent = allParts.length.toLocaleString();
+    setStatus(`Na-load: ${allParts.length.toLocaleString()} parts.`, 'ok');
+    renderRecentChips();
+    renderQuote();
+    render();
+  }catch(err){
+    setStatus('Error loading parts-data.json: ' + err.message, 'err');
+    emptyState.innerHTML = '<b>Hindi ma-load ang data</b>Siguraduhing kasama ang parts-data.json sa parehong folder ng index.html.';
+  }
+}
+init();
+</script>
+</body>
+</html>
